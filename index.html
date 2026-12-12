@@ -1,0 +1,1897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b0d12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>FaceForge Studio v2</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #141822;
+    --panel-2: #1c2230;
+    --border: #2a3244;
+    --text: #f2f5fc;
+    --muted: #9aa5be;
+    --accent: #7c5cff;
+    --accent-2: #00d4ff;
+    --good: #22c55e;
+    --warn: #f59e0b;
+    --bad: #ef4444;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    font-size: 14px; line-height: 1.45;
+    overflow-x: hidden;
+  }
+  img { -webkit-user-drag: none; user-select: none; }
+  .sr-file-input {
+    position: absolute; width: 1px; height: 1px;
+    padding: 0; margin: -1px; overflow: hidden;
+    clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(11, 13, 18, 0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 16px; letter-spacing: -0.2px; }
+  .brand-badge {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    display: grid; place-items: center; font-size: 16px; flex-shrink: 0;
+  }
+  .brand small {
+    font-size: 10px; font-weight: 700; color: var(--accent-2);
+    background: rgba(0, 212, 255, 0.12); padding: 2px 6px; border-radius: 99px;
+  }
+  .hdr-actions { display: flex; align-items: center; gap: 8px; }
+  .key-btn {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+    padding: 7px 11px; border-radius: 10px; font-weight: 700; font-size: 12px;
+    cursor: pointer; display: flex; align-items: center; gap: 6px;
+  }
+  .key-btn.ok { border-color: rgba(34, 197, 94, 0.55); color: #86efac; }
+  .key-btn.missing { border-color: rgba(245, 158, 11, 0.7); color: #fde68a; animation: pulseBorder 2s infinite; }
+  @keyframes pulseBorder { 0%,100%{opacity:1} 50%{opacity:.65} }
+
+  /* Layout */
+  main { max-width: 960px; margin: 0 auto; padding: 12px 12px 72px; display: grid; gap: 12px; }
+  @media (min-width: 820px) {
+    main { grid-template-columns: 1.05fr 0.95fr; align-items: start; }
+  }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 13px;
+  }
+  .section-title {
+    font-size: 12px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.6px; color: var(--muted);
+    margin: 0 0 8px; display: flex; align-items: center; justify-content: space-between;
+  }
+
+  /* Key Warning Banner */
+  .key-banner {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a; border-radius: 12px; padding: 10px 12px;
+    font-size: 12.5px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    grid-column: 1 / -1;
+  }
+  .key-banner.hidden { display: none; }
+
+  /* Pills & Chips */
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--muted);
+    padding: 7px 11px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: 0.15s ease; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .pill.active {
+    background: rgba(124, 92, 255, 0.22); border-color: var(--accent); color: #fff;
+  }
+  .pill.small { padding: 5px 9px; font-size: 11.5px; }
+
+  /* Tabs */
+  .tabs {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+    background: var(--bg); padding: 4px; border-radius: 12px; border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 9px 6px; border-radius: 9px; font-weight: 800; font-size: 12.5px; cursor: pointer;
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--accent), #5b3df5); color: #fff;
+  }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* Inputs */
+  textarea, input[type="text"], input[type="password"] {
+    width: 100%; background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 11px;
+    padding: 10px 11px; font: inherit; outline: none;
+  }
+  textarea:focus, input:focus { border-color: var(--accent); }
+  textarea { min-height: 82px; resize: vertical; }
+  .field { margin-bottom: 11px; }
+  .label-row {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px; font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+
+  /* Buttons */
+  .btn {
+    border: 0; border-radius: 11px; padding: 11px 14px;
+    font-weight: 800; font-size: 13.5px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    text-decoration: none; color: #fff; transition: 0.15s ease;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #5a38f7);
+    box-shadow: 0 6px 20px rgba(124, 92, 255, 0.28);
+  }
+  .btn-good { background: linear-gradient(135deg, #16a34a, #15803d); }
+  .btn-cyan { background: linear-gradient(135deg, #0284c7, #0ea5e9); }
+  .btn-sec { background: var(--panel-2); border: 1px solid var(--border); color: var(--text); }
+  .btn-danger { background: rgba(239, 68, 68, 0.18); border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5; }
+  .btn-sm { padding: 7px 10px; font-size: 12px; border-radius: 9px; }
+
+  /* Upload Box */
+  .upload-label {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 5px; padding: 16px 12px; border: 1.5px dashed var(--border);
+    border-radius: 12px; background: rgba(255,255,255,0.02);
+    cursor: pointer; text-align: center; color: var(--muted); font-size: 12.5px;
+  }
+  .upload-label strong { color: var(--text); }
+  .thumb-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr));
+    gap: 6px; margin-top: 8px;
+  }
+  .thumb-item {
+    position: relative; aspect-ratio: 1; border-radius: 9px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--bg);
+  }
+  .thumb-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb-del {
+    position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
+    border-radius: 99px; border: 0; background: rgba(0,0,0,0.75); color: #fff;
+    font-size: 12px; cursor: pointer; display: grid; place-items: center;
+  }
+
+  /* Profile Pills */
+  .profile-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--panel-2); border: 1px solid var(--border);
+    border-radius: 99px; padding: 4px 10px 4px 5px; cursor: pointer;
+    font-size: 12px; font-weight: 700; color: var(--muted);
+  }
+  .profile-pill.active {
+    background: rgba(124, 92, 255, 0.24); border-color: var(--accent); color: #fff;
+  }
+  .profile-pill img {
+    width: 24px; height: 24px; border-radius: 99px; object-fit: cover;
+  }
+  .profile-edit-btn {
+    border: 0; background: rgba(255,255,255,0.1); color: var(--text);
+    width: 20px; height: 20px; border-radius: 99px; font-size: 11px;
+    cursor: pointer; display: grid; place-items: center;
+  }
+
+  /* Result Viewer */
+  .viewer-box {
+    position: relative; background: #07090d; border: 1px solid var(--border);
+    border-radius: 12px; min-height: 290px;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .viewer-box img, .viewer-box video, .viewer-box canvas {
+    max-width: 100%; max-height: 480px; display: block; object-fit: contain;
+  }
+  .viewer-placeholder { text-align: center; color: var(--muted); padding: 28px 18px; }
+  .viewer-placeholder .big-ic { font-size: 36px; margin-bottom: 8px; }
+  .status-bar {
+    margin-top: 8px; font-size: 12px; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .model-tag {
+    background: rgba(0, 212, 255, 0.12); color: var(--accent-2);
+    padding: 3px 8px; border-radius: 99px; font-weight: 700; font-size: 11px;
+  }
+  .save-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+  }
+  .quick-tools {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+  }
+
+  /* Batch Grid */
+  .batch-grid {
+    display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px;
+  }
+  .batch-card {
+    background: var(--bg); border: 1px solid var(--border);
+    border-radius: 10px; overflow: hidden; cursor: pointer;
+  }
+  .batch-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .batch-card img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+  .batch-card-bar {
+    display: flex; gap: 4px; padding: 5px; background: var(--panel-2);
+  }
+  .batch-card-bar button {
+    flex: 1; border: 0; background: rgba(255,255,255,0.08); color: var(--text);
+    border-radius: 6px; padding: 5px 4px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  /* History */
+  .history-strip {
+    display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;
+  }
+  .history-item {
+    width: 68px; height: 68px; flex-shrink: 0; border-radius: 9px;
+    overflow: hidden; border: 1px solid var(--border); cursor: pointer; background: var(--bg);
+  }
+  .history-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* Progress Overlay inside viewer */
+  .loader-overlay {
+    position: absolute; inset: 0; background: rgba(7, 9, 13, 0.86);
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px; padding: 20px; text-align: center; z-index: 5;
+  }
+  .loader-overlay.show { display: flex; }
+  .spinner {
+    width: 34px; height: 34px; border-radius: 99px;
+    border: 3px solid rgba(255,255,255,0.15); border-top-color: var(--accent-2);
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Modals */
+  .modal-backdrop {
+    position: fixed; inset: 0; z-index: 100;
+    background: rgba(0,0,0,0.78); backdrop-filter: blur(6px);
+    display: none; pointer-events: none;
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; pointer-events: auto; }
+  .modal-box {
+    width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px;
+  }
+  .modal-hdr {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+  }
+  .modal-hdr h3 { margin: 0; font-size: 16px; }
+  .close-x {
+    border: 0; background: var(--panel-2); color: var(--text);
+    width: 30px; height: 30px; border-radius: 9px; cursor: pointer; font-size: 16px;
+  }
+
+  /* Lightbox */
+  .lightbox-content {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    max-width: 96vw; max-height: 92vh;
+  }
+  .lightbox-content img {
+    max-width: 94vw; max-height: 78vh; border-radius: 10px; object-fit: contain;
+  }
+
+  /* Toast */
+  #toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%) translateY(24px);
+    background: #1d2436; border: 1px solid var(--border); color: #fff;
+    padding: 10px 15px; border-radius: 99px; font-size: 12.5px; font-weight: 700;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5); opacity: 0; pointer-events: none;
+    transition: 0.22s ease; z-index: 200; max-width: 92vw; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  .error-box {
+    margin-top: 8px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(239,68,68,0.14); border: 1px solid rgba(239,68,68,0.45);
+    color: #fecaca; font-size: 12px; display: none; word-break: break-word;
+  }
+  .error-box.show { display: block; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-badge">⚡</div>
+    <div>FaceForge <small>v2 Standalone</small></div>
+  </div>
+  <div class="hdr-actions">
+    <button id="btnOpenKey" type="button" class="key-btn missing">🔑 API Key</button>
+  </div>
+</header>
+
+<main>
+  <div id="keyBanner" class="key-banner">
+    <span>Add your <strong>Google AI Studio API key</strong> to generate images &amp; download directly to Gallery.</span>
+    <button id="btnBannerKey" type="button" class="btn btn-sec btn-sm">Add Key</button>
+  </div>
+
+  <!-- LEFT CONTROLS COLUMN -->
+  <section class="card">
+    <!-- Model Selector -->
+    <div class="section-title">
+      <span>Gemini Image Model</span>
+      <span id="modelHint" style="font-weight:600;text-transform:none;color:var(--accent-2)">1K–4K Native · Best Value</span>
+    </div>
+    <div id="modelRow" class="pill-row field">
+      <button type="button" class="pill active" data-model="gemini-nano-banana-2.1">🍌 2.1 (Best)</button>
+      <button type="button" class="pill" data-model="gemini-3-pro-image">👑 Pro</button>
+      <button type="button" class="pill" data-model="gemini-3.1-flash-image">⚡ 3.1 Flash</button>
+      <button type="button" class="pill" data-model="gemini-3.1-flash-lite-image">🪶 Lite (1K)</button>
+      <button type="button" class="pill" data-model="gemini-2.5-flash-image">🛟 2.5 Flash</button>
+    </div>
+
+    <!-- Face Profiles -->
+    <div class="section-title">
+      <span>Face Profiles (Up to 20 Refs)</span>
+      <button id="btnNewProfile" type="button" class="btn btn-sec btn-sm">+ New Face</button>
+    </div>
+    <div id="profilePills" class="pill-row field"></div>
+
+    <!-- Tabs -->
+    <div id="tabsRow" class="tabs">
+      <button type="button" class="tab-btn active" data-tab="gen">✨ Generate</button>
+      <button type="button" class="tab-btn" data-tab="edit">✏️ Edit</button>
+      <button type="button" class="tab-btn" data-tab="video">🎬 Video / GIF</button>
+    </div>
+
+    <!-- TAB 1: GENERATE -->
+    <div id="pane-gen" class="tab-pane active">
+      <div class="field">
+        <div class="label-row"><span>Prompt</span><span id="activeFaceTag" style="color:var(--accent-2)">No face locked</span></div>
+        <textarea id="genPrompt" placeholder="Describe the scene, outfit, lighting, camera angle..."></textarea>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span>Quick Style</span></div>
+        <div id="styleChips" class="pill-row">
+          <button type="button" class="pill small active" data-style="">None</button>
+          <button type="button" class="pill small" data-style="photorealistic DSLR photo, natural skin texture, shallow depth of field">Photoreal</button>
+          <button type="button" class="pill small" data-style="cinematic 35mm film still, dramatic lighting, rich color grading">Cinematic</button>
+          <button type="button" class="pill small" data-style="professional studio portrait, softbox rim light, crisp focus">Studio</button>
+          <button type="button" class="pill small" data-style="golden hour outdoor candid portrait, warm sunlight">Golden Hour</button>
+          <button type="button" class="pill small" data-style="moody neon cyberpunk night photography, wet reflections">Neon Night</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span>Aspect Ratio</span></div>
+        <div id="ratioRow" class="pill-row">
+          <button type="button" class="pill small active" data-ratio="3:4">3:4 Portrait</button>
+          <button type="button" class="pill small" data-ratio="9:16">9:16 Story</button>
+          <button type="button" class="pill small" data-ratio="1:1">1:1 Square</button>
+          <button type="button" class="pill small" data-ratio="4:3">4:3 Classic</button>
+          <button type="button" class="pill small" data-ratio="16:9">16:9 Wide</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span>Resolution</span><span>8K = memory-safe upscale</span></div>
+        <div id="resRow" class="pill-row">
+          <button type="button" class="pill small active" data-res="1K">1K</button>
+          <button type="button" class="pill small" data-res="2K">2K</button>
+          <button type="button" class="pill small" data-res="4K">4K</button>
+          <button type="button" class="pill small" data-res="8K">8K Ultra</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span>Batch Count</span></div>
+        <div id="batchRow" class="pill-row">
+          <button type="button" class="pill small active" data-batch="1">1×</button>
+          <button type="button" class="pill small" data-batch="2">2×</button>
+          <button type="button" class="pill small" data-batch="3">3×</button>
+          <button type="button" class="pill small" data-batch="4">4×</button>
+        </div>
+      </div>
+
+      <button id="btnGenerate" type="button" class="btn btn-primary">✨ Generate Image</button>
+    </div>
+
+    <!-- TAB 2: EDIT -->
+    <div id="pane-edit" class="tab-pane">
+      <div class="field">
+        <div class="label-row"><span>Source Photo to Edit</span><button id="btnClearEditImg" type="button" class="pill small hidden">Clear</button></div>
+        <input id="editFileInput" class="sr-file-input" type="file" accept="image/*">
+        <label for="editFileInput" class="upload-label" id="editUploadLabel">
+          <strong>📷 Tap to pick photo from Gallery</strong>
+          <span>Or tap ✏️ Edit on any generated result</span>
+        </label>
+        <div id="editPreviewWrap" class="hidden" style="margin-top:8px;text-align:center;">
+          <img id="editPreviewImg" draggable="false" style="max-height:180px;border-radius:10px;border:1px solid var(--border);">
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span>Edit Instructions</span></div>
+        <textarea id="editPrompt" placeholder="Change outfit, lighting, background, expression, or swap face with active profile..."></textarea>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span>Batch Variations</span></div>
+        <div id="editBatchRow" class="pill-row">
+          <button type="button" class="pill small active" data-ebatch="1">1×</button>
+          <button type="button" class="pill small" data-ebatch="2">2×</button>
+          <button type="button" class="pill small" data-ebatch="3">3×</button>
+          <button type="button" class="pill small" data-ebatch="4">4×</button>
+        </div>
+      </div>
+
+      <button id="btnRunEdit" type="button" class="btn btn-primary">✏️ Apply Edit</button>
+    </div>
+
+    <!-- TAB 3: FREE VIDEO / GIF ENGINE -->
+    <div id="pane-video" class="tab-pane">
+      <div class="field">
+        <div class="label-row"><span>Mode</span><span style="color:var(--good)">100% Free Client Renderer</span></div>
+        <div id="vidModeRow" class="pill-row">
+          <button type="button" class="pill small active" data-vmode="images">🖼️ Photos → Video/GIF</button>
+          <button type="button" class="pill small" data-vmode="storyboard">🎬 AI Storyboard → Video</button>
+        </div>
+      </div>
+
+      <div id="vidImagesBox" class="field">
+        <input id="vidFileInput" class="sr-file-input" type="file" accept="image/*" multiple>
+        <label for="vidFileInput" class="upload-label">
+          <strong>🎞️ Add 1–6 Photos to Animate</strong>
+          <span>Tap 🎬 Animate on any generated image to add it here</span>
+        </label>
+        <div id="vidThumbs" class="thumb-grid"></div>
+      </div>
+
+      <div id="vidStoryBox" class="field hidden">
+        <div class="label-row"><span>Storyboard Prompt</span><span>Uses active Face Profile</span></div>
+        <textarea id="vidStoryPrompt" placeholder="e.g., Walking along a beach at sunset, smiling toward camera, breeze in hair..."></textarea>
+        <div class="label-row" style="margin-top:8px;"><span>Keyframes</span></div>
+        <div id="vidFramesRow" class="pill-row">
+          <button type="button" class="pill small active" data-vframes="2">2 Frames</button>
+          <button type="button" class="pill small" data-vframes="3">3 Frames</button>
+          <button type="button" class="pill small" data-vframes="4">4 Frames</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span>Motion Style</span></div>
+        <div id="motionRow" class="pill-row">
+          <button type="button" class="pill small active" data-motion="zoomIn">Zoom In</button>
+          <button type="button" class="pill small" data-motion="zoomOut">Zoom Out</button>
+          <button type="button" class="pill small" data-motion="panRight">Pan →</button>
+          <button type="button" class="pill small" data-motion="panLeft">Pan ←</button>
+          <button type="button" class="pill small" data-motion="breathe">Breathe</button>
+          <button type="button" class="pill small" data-motion="pulse">Pulse</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row"><span>Duration &amp; Format</span></div>
+        <div id="vidDurRow" class="pill-row" style="margin-bottom:6px;">
+          <button type="button" class="pill small" data-vdur="3">3s</button>
+          <button type="button" class="pill small active" data-vdur="5">5s</button>
+          <button type="button" class="pill small" data-vdur="8">8s</button>
+          <button type="button" class="pill small" data-vdur="12">12s</button>
+        </div>
+        <div id="vidRatioRow" class="pill-row">
+          <button type="button" class="pill small active" data-vratio="9:16">9:16 Reels</button>
+          <button type="button" class="pill small" data-vratio="1:1">1:1 Square</button>
+          <button type="button" class="pill small" data-vratio="16:9">16:9 Wide</button>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button id="btnRenderVideo" type="button" class="btn btn-primary">🎬 Render Video</button>
+        <button id="btnRenderGif" type="button" class="btn btn-cyan">✨ Export GIF</button>
+      </div>
+    </div>
+
+    <div id="errorBox" class="error-box"></div>
+  </section>
+
+  <!-- RIGHT OUTPUT COLUMN -->
+  <section class="card">
+    <div class="section-title">
+      <span>Result Viewer</span>
+      <span id="resMeta" style="font-weight:600;text-transform:none;color:var(--muted)">Ready</span>
+    </div>
+
+    <div class="viewer-box" id="viewerBox">
+      <div class="viewer-placeholder" id="viewerPlaceholder">
+        <div class="big-ic">🎨</div>
+        <div><strong>Generated images &amp; videos appear here</strong></div>
+        <div style="font-size:12px;margin-top:4px;">Direct lossless download to Gallery in Chrome</div>
+      </div>
+      <img id="resultImg" class="hidden" draggable="false" alt="Generated Result">
+      <video id="resultVideo" class="hidden" controls playsinline loop></video>
+      <div id="loaderOverlay" class="loader-overlay">
+        <div class="spinner"></div>
+        <div id="loaderText" style="font-weight:700;">Generating...</div>
+      </div>
+    </div>
+
+    <div class="status-bar">
+      <span id="modelUsedBadge" class="model-tag hidden"></span>
+      <span id="saveStatus" style="font-size:11.5px;color:var(--muted)"></span>
+    </div>
+
+    <!-- Image Actions -->
+    <div id="imgActionWrap" class="hidden">
+      <div class="save-actions">
+        <button id="btnDownloadImg" type="button" class="btn btn-good">⬇️ Download PNG</button>
+        <button id="btnShareImg" type="button" class="btn btn-cyan">📲 Share / Gallery</button>
+      </div>
+      <div class="quick-tools">
+        <button id="btnUp2K" type="button" class="btn btn-sec btn-sm">⚡ Save 2K</button>
+        <button id="btnUp4K" type="button" class="btn btn-sec btn-sm">⚡ Save 4K</button>
+        <button id="btnUp8K" type="button" class="btn btn-sec btn-sm">⚡ Save 8K</button>
+        <button id="btnSendEdit" type="button" class="btn btn-sec btn-sm">✏️ Edit</button>
+        <button id="btnSendAnimate" type="button" class="btn btn-sec btn-sm">🎬 Animate</button>
+        <button id="btnFullscreen" type="button" class="btn btn-sec btn-sm">🔍 Zoom</button>
+      </div>
+    </div>
+
+    <!-- Video / GIF Actions -->
+    <div id="vidActionWrap" class="hidden">
+      <div class="save-actions">
+        <button id="btnDownloadVid" type="button" class="btn btn-good">⬇️ Download File</button>
+        <button id="btnShareVid" type="button" class="btn btn-cyan">📲 Share / Gallery</button>
+      </div>
+    </div>
+
+    <!-- Batch Grid -->
+    <div id="batchSection" class="hidden" style="margin-top:14px;">
+      <div class="section-title"><span>Batch Variations</span><span id="batchCountLbl"></span></div>
+      <div id="batchGrid" class="batch-grid"></div>
+    </div>
+
+    <!-- Session History -->
+    <div id="historySection" class="hidden" style="margin-top:14px;">
+      <div class="section-title">
+        <span>Session History</span>
+        <button id="btnClearHistory" type="button" class="pill small">Clear</button>
+      </div>
+      <div id="historyStrip" class="history-strip"></div>
+    </div>
+  </section>
+</main>
+
+<!-- API KEY MODAL -->
+<div id="apiKeyModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h3>🔑 Google AI Studio API Key</h3>
+      <button type="button" class="close-x" data-close="apiKeyModal">✕</button>
+    </div>
+    <p style="margin:0 0 10px;color:var(--muted);font-size:12.5px;">
+      Saved only in your browser's localStorage and sent directly to Google's Gemini API. Get or manage keys at <strong>aistudio.google.com/apikey</strong>.
+    </p>
+    <div class="field">
+      <input id="apiKeyInput" type="password" placeholder="AIzaSy..." autocomplete="off">
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button id="btnSaveKey" type="button" class="btn btn-primary" style="flex:1;">Save Key</button>
+      <button id="btnRemoveKey" type="button" class="btn btn-danger">Remove</button>
+    </div>
+  </div>
+</div>
+
+<!-- FACE PROFILE MODAL -->
+<div id="faceModal" class="modal-backdrop">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h3 id="faceModalTitle">New Face Profile</h3>
+      <button type="button" class="close-x" data-close="faceModal">✕</button>
+    </div>
+    <div class="field">
+      <div class="label-row"><span>Profile Name</span><span id="faceCountLabel">0 / 20 photos</span></div>
+      <input id="faceNameInput" type="text" placeholder="e.g., Maya, Alex, Character A">
+    </div>
+    <div class="field">
+      <input id="faceFileInput" class="sr-file-input" type="file" accept="image/*" multiple>
+      <label for="faceFileInput" class="upload-label">
+        <strong>📷 Add Reference Photos (Up to 20)</strong>
+        <span>Auto-compressed to 640px for 6GB RAM phones</span>
+      </label>
+      <div id="faceThumbs" class="thumb-grid"></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:12px;">
+      <button id="btnSaveFace" type="button" class="btn btn-primary" style="flex:1;">Save Profile</button>
+      <button id="btnDeleteFace" type="button" class="btn btn-danger hidden">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX MODAL -->
+<div id="lightboxModal" class="modal-backdrop">
+  <div class="lightbox-content">
+    <img id="lightboxImg" draggable="false" alt="Full View">
+    <div style="display:flex;gap:8px;">
+      <button id="btnLbDownload" type="button" class="btn btn-good btn-sm">⬇️ Download PNG</button>
+      <button type="button" class="btn btn-sec btn-sm" data-close="lightboxModal">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ==================== STATE ==================== */
+  const STATE = {
+    apiKey: '',
+    model: 'gemini-nano-banana-2.1',
+    tab: 'gen',
+    style: '',
+    ratio: '3:4',
+    res: '1K',
+    batch: 1,
+    editBatch: 1,
+    editSource: null,
+    profiles: [],
+    activeProfileId: null,
+    editingProfileId: null,
+    draftFacePhotos: [],
+    vidMode: 'images',
+    vidPhotos: [],
+    vidFrames: 2,
+    vidMotion: 'zoomIn',
+    vidDur: 5,
+    vidRatio: '9:16',
+    currentItem: null,
+    batchItems: [],
+    history: [],
+    currentVideoBlob: null,
+    currentVideoExt: 'webm',
+    currentVideoUrl: null,
+    busy: false
+  };
+
+  const FALLBACK_CHAIN = [
+    'gemini-nano-banana-2.1',
+    'gemini-3-pro-image',
+    'gemini-3.1-flash-image',
+    'gemini-3.1-flash-lite-image',
+    'gemini-2.5-flash-image'
+  ];
+
+  const MODEL_HINTS = {
+    'gemini-nano-banana-2.1': '1K–4K Native · Best Value',
+    'gemini-3-pro-image': '1K–4K Native · Up to 14 Refs',
+    'gemini-3.1-flash-image': '1K–4K Native · Fast',
+    'gemini-3.1-flash-lite-image': '1K Native · Ultra Fast',
+    'gemini-2.5-flash-image': '1K Native · Legacy'
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  /* ==================== TOAST & ERRORS ==================== */
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+  function showError(msg) {
+    const b = $('errorBox');
+    if (!msg) { b.classList.remove('show'); b.textContent = ''; return; }
+    b.textContent = '⚠️ ' + msg;
+    b.classList.add('show');
+  }
+  function setLoading(show, text = 'Generating...') {
+    STATE.busy = show;
+    $('loaderText').textContent = text;
+    $('loaderOverlay').classList.toggle('show', show);
+    $('btnGenerate').disabled = show;
+    $('btnRunEdit').disabled = show;
+    $('btnRenderVideo').disabled = show;
+    $('btnRenderGif').disabled = show;
+  }
+
+  /* ==================== INDEXEDDB (NON-BLOCKING) ==================== */
+  const DB_NAME = 'faceforge_standalone_v2';
+  const STORE = 'profiles';
+  let dbInstance = null;
+
+  function openDB() {
+    return new Promise((resolve) => {
+      if (!('indexedDB' in window)) return resolve(null);
+      try {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE, { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch { resolve(null); }
+    });
+  }
+
+  async function loadProfilesFromDB() {
+    dbInstance = await openDB();
+    if (!dbInstance) return;
+    try {
+      const tx = dbInstance.transaction(STORE, 'readonly');
+      const req = tx.objectStore(STORE).getAll();
+      req.onsuccess = () => {
+        STATE.profiles = Array.isArray(req.result) ? req.result : [];
+        renderProfiles();
+      };
+    } catch {}
+  }
+
+  async function saveProfileToDB(profile) {
+    if (!dbInstance) return;
+    return new Promise((resolve) => {
+      try {
+        const tx = dbInstance.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).put(profile);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch { resolve(false); }
+    });
+  }
+
+  async function deleteProfileFromDB(id) {
+    if (!dbInstance) return;
+    return new Promise((resolve) => {
+      try {
+        const tx = dbInstance.transaction(STORE, 'readwrite');
+        tx.objectStore(STORE).delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => resolve(false);
+      } catch { resolve(false); }
+    });
+  }
+
+  /* ==================== IMAGE UTILS ==================== */
+  function loadImageObj(src) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => reject(new Error('Image load failed'));
+      img.src = src;
+    });
+  }
+
+  function fileToCompressedDataUrl(file, maxSide = 640, quality = 0.86) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('Could not read file'));
+      reader.onload = async () => {
+        try {
+          const img = await loadImageObj(reader.result);
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round(h * (maxSide / w)); w = maxSide; }
+            else { w = Math.round(w * (maxSide / h)); h = maxSide; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          const out = c.toDataURL('image/jpeg', quality);
+          c.width = 0; c.height = 0;
+          resolve(out);
+        } catch (err) { reject(err); }
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function parseDataUrl(dataUrl) {
+    const idx = dataUrl.indexOf(',');
+    const header = dataUrl.slice(0, idx);
+    const base64 = dataUrl.slice(idx + 1);
+    const m = header.match(/data:([^;]+);base64/);
+    return { mimeType: m ? m[1] : 'image/png', data: base64 };
+  }
+
+  function dataUrlToBlob(dataUrl) {
+    const { mimeType, data } = parseDataUrl(dataUrl);
+    const bin = atob(data);
+    const len = bin.length;
+    const arr = new Uint8Array(len);
+    for (let i = 0; i < len; i++) arr[i] = bin.charCodeAt(i);
+    return new Blob([arr], { type: mimeType });
+  }
+
+  async function buildContactSheet(photos, cols = 3, cellSize = 340) {
+    const rows = Math.ceil(photos.length / cols);
+    const c = document.createElement('canvas');
+    c.width = cols * cellSize;
+    c.height = rows * cellSize;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#111';
+    ctx.fillRect(0, 0, c.width, c.height);
+    for (let i = 0; i < photos.length; i++) {
+      try {
+        const img = await loadImageObj(photos[i]);
+        const col = i % cols;
+        const row = Math.floor(i / cols);
+        const s = Math.min(img.width, img.height);
+        const sx = (img.width - s) / 2;
+        const sy = (img.height - s) / 2;
+        ctx.drawImage(img, sx, sy, s, s, col * cellSize + 4, row * cellSize + 4, cellSize - 8, cellSize - 8);
+      } catch {}
+    }
+    const out = c.toDataURL('image/jpeg', 0.88);
+    c.width = 0; c.height = 0;
+    return out;
+  }
+
+  async function packFaceReferences(profile, modelId) {
+    if (!profile || !profile.photos || !profile.photos.length) return [];
+    const photos = profile.photos;
+    const directLimit = (modelId === 'gemini-3-pro-image' || modelId === 'gemini-nano-banana-2.1') ? 5 : 3;
+    const parts = [];
+    const direct = photos.slice(0, directLimit);
+    for (const p of direct) {
+      const { mimeType, data } = parseDataUrl(p);
+      parts.push({ inlineData: { mimeType, data } });
+    }
+    const rest = photos.slice(directLimit);
+    if (rest.length > 0) {
+      for (let i = 0; i < rest.length; i += 9) {
+        const chunk = rest.slice(i, i + 9);
+        const sheet = await buildContactSheet(chunk, 3, 320);
+        const { mimeType, data } = parseDataUrl(sheet);
+        parts.push({ inlineData: { mimeType, data } });
+      }
+    }
+    return parts;
+  }
+
+  /* ==================== MEMORY-SAFE STEPPED UPSCALE ==================== */
+  async function upscaleDataUrl(dataUrl, targetLongEdge) {
+    const img = await loadImageObj(dataUrl);
+    let curW = img.naturalWidth || img.width;
+    let curH = img.naturalHeight || img.height;
+    const curLong = Math.max(curW, curH);
+    if (curLong >= targetLongEdge) return dataUrl;
+
+    const scaleTotal = targetLongEdge / curLong;
+    const finalW = Math.round(curW * scaleTotal);
+    const finalH = Math.round(curH * scaleTotal);
+
+    let srcCanvas = document.createElement('canvas');
+    srcCanvas.width = curW; srcCanvas.height = curH;
+    srcCanvas.getContext('2d').drawImage(img, 0, 0);
+
+    try {
+      while (Math.max(curW, curH) < targetLongEdge) {
+        const nextW = Math.min(finalW, Math.round(curW * 1.65));
+        const nextH = Math.min(finalH, Math.round(curH * 1.65));
+        const step = document.createElement('canvas');
+        step.width = nextW; step.height = nextH;
+        const ctx = step.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(srcCanvas, 0, 0, nextW, nextH);
+        srcCanvas.width = 0; srcCanvas.height = 0;
+        srcCanvas = step;
+        curW = nextW; curH = nextH;
+      }
+
+      const out = await new Promise((res) => {
+        srcCanvas.toBlob((blob) => {
+          if (!blob) return res(srcCanvas.toDataURL('image/png'));
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(blob);
+        }, 'image/png');
+      });
+      return out;
+    } finally {
+      srcCanvas.width = 0; srcCanvas.height = 0;
+    }
+  }
+
+  /* ==================== DOWNLOAD & SHARE ==================== */
+  function triggerBlobDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 25000);
+    $('saveStatus').textContent = 'Saved: ' + filename;
+    showToast('⬇️ Downloading ' + filename);
+  }
+
+  async function shareBlobFile(blob, filename, fallbackLightboxUrl) {
+    try {
+      const file = new File([blob], filename, { type: blob.type || 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: filename });
+        showToast('📲 Shared to Gallery / App');
+        return;
+      }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    if (fallbackLightboxUrl) {
+      openLightbox(fallbackLightboxUrl);
+      showToast('Tap Download PNG or long-press image');
+    } else {
+      triggerBlobDownload(blob, filename);
+    }
+  }
+
+  /* ==================== GEMINI API CALLER ==================== */
+  async function callGeminiImage(parts, { ratio, res }) {
+    if (!STATE.apiKey) {
+      openModal('apiKeyModal');
+      throw new Error('Please enter your Google AI Studio API key first.');
+    }
+
+    const startIdx = FALLBACK_CHAIN.indexOf(STATE.model);
+    const order = startIdx >= 0
+      ? [STATE.model, ...FALLBACK_CHAIN.filter(m => m !== STATE.model)]
+      : [STATE.model, ...FALLBACK_CHAIN];
+
+    let lastErr = 'Generation failed';
+
+    for (const modelId of order) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(STATE.apiKey)}`;
+      const supportsNativeSize = ['gemini-nano-banana-2.1', 'gemini-3-pro-image', 'gemini-3.1-flash-image'].includes(modelId);
+      const nativeSize = (res === '2K' || res === '4K') ? res : (res === '8K' ? '4K' : '1K');
+
+      const genConfig = { responseModalities: ['IMAGE', 'TEXT'] };
+      if (ratio || supportsNativeSize) {
+        genConfig.imageConfig = {};
+        if (ratio) genConfig.imageConfig.aspectRatio = ratio;
+        if (supportsNativeSize && nativeSize !== '1K') genConfig.imageConfig.imageSize = nativeSize;
+      }
+
+      const tryPayloads = [
+        { contents: [{ role: 'user', parts }], generationConfig: genConfig },
+        { contents: [{ role: 'user', parts }], generationConfig: { responseModalities: ['IMAGE', 'TEXT'] } }
+      ];
+
+      for (let pIdx = 0; pIdx < tryPayloads.length; pIdx++) {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(tryPayloads[pIdx])
+        });
+
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          const msg = data?.error?.message || `HTTP ${resp.status}`;
+          lastErr = `${modelId}: ${msg}`;
+          if (resp.status === 400 && pIdx === 0) continue;
+          if (resp.status === 401 || resp.status === 429) throw new Error(lastErr);
+          break;
+        }
+
+        const cands = data.candidates || [];
+        for (const c of cands) {
+          const cParts = c?.content?.parts || [];
+          for (const pt of cParts) {
+            const inl = pt.inlineData || pt.inline_data;
+            if (inl && inl.data) {
+              const mime = inl.mimeType || inl.mime_type || 'image/png';
+              return { dataUrl: `data:${mime};base64,${inl.data}`, mimeType: mime, model: modelId };
+            }
+          }
+        }
+
+        const blockReason = data?.promptFeedback?.blockReason || cands[0]?.finishReason;
+        if (blockReason) {
+          throw new Error(`Blocked by API (${blockReason}). Try rephrasing the prompt.`);
+        }
+        lastErr = `${modelId} returned no image.`;
+        break;
+      }
+    }
+    throw new Error(lastErr);
+  }
+
+  /* ==================== GENERATE & EDIT WORKFLOWS ==================== */
+  async function runGeneration() {
+    showError('');
+    const promptText = $('genPrompt').value.trim();
+    if (!promptText) return showError('Enter a prompt first.');
+
+    const profile = STATE.profiles.find(p => p.id === STATE.activeProfileId) || null;
+    const fullPrompt = [
+      profile ? `Maintain exact facial identity and likeness of the person shown in the reference images (${profile.name}).` : '',
+      promptText,
+      STATE.style ? `Style: ${STATE.style}.` : '',
+      `Aspect ratio: ${STATE.ratio}. High detail, crisp focus.`
+    ].filter(Boolean).join(' ');
+
+    const count = STATE.batch;
+    const results = [];
+    setLoading(true, `Generating 1 of ${count}...`);
+
+    try {
+      const refParts = await packFaceReferences(profile, STATE.model);
+      const parts = [...refParts, { text: fullPrompt }];
+
+      let done = 0;
+      const runOne = async () => {
+        const res = await callGeminiImage(parts, { ratio: STATE.ratio, res: STATE.res });
+        if (STATE.res === '8K') {
+          setLoading(true, 'Upscaling to 8K Ultra...');
+          res.dataUrl = await upscaleDataUrl(res.dataUrl, 7680);
+          res.mimeType = 'image/png';
+        }
+        const imgObj = await loadImageObj(res.dataUrl);
+        res.w = imgObj.naturalWidth;
+        res.h = imgObj.naturalHeight;
+        res.ts = Date.now();
+        done++;
+        setLoading(true, done < count ? `Generating ${done + 1} of ${count}...` : 'Finalizing...');
+        return res;
+      };
+
+      const queue = Array.from({ length: count }, (_, i) => i);
+      const workers = [0, 1].slice(0, count).map(async () => {
+        while (queue.length) {
+          queue.shift();
+          const item = await runOne();
+          results.push(item);
+        }
+      });
+      await Promise.all(workers);
+
+      if (results.length) {
+        STATE.batchItems = results;
+        STATE.history = [...results, ...STATE.history].slice(0, 24);
+        displayImageItem(results[0]);
+        renderBatchGrid();
+        renderHistory();
+      }
+    } catch (err) {
+      showError(err.message || String(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function runEdit() {
+    showError('');
+    if (!STATE.editSource) return showError('Upload a source photo to edit first.');
+    const editTxt = $('editPrompt').value.trim();
+    if (!editTxt) return showError('Describe the edit you want.');
+
+    const profile = STATE.profiles.find(p => p.id === STATE.activeProfileId) || null;
+    const count = STATE.editBatch;
+    const results = [];
+    setLoading(true, `Editing 1 of ${count}...`);
+
+    try {
+      const srcParsed = parseDataUrl(STATE.editSource.dataUrl);
+      const refParts = await packFaceReferences(profile, STATE.model);
+      const instruction = profile
+        ? `Edit the FIRST image according to these instructions while matching the facial likeness from the additional reference photos (${profile.name}): ${editTxt}`
+        : `Edit the provided image according to these instructions, preserving composition and natural realism: ${editTxt}`;
+
+      const parts = [
+        { inlineData: { mimeType: srcParsed.mimeType, data: srcParsed.data } },
+        ...refParts,
+        { text: instruction }
+      ];
+
+      let done = 0;
+      const queue = Array.from({ length: count }, (_, i) => i);
+      const workers = [0, 1].slice(0, count).map(async () => {
+        while (queue.length) {
+          queue.shift();
+          const res = await callGeminiImage(parts, { ratio: null, res: STATE.res });
+          const imgObj = await loadImageObj(res.dataUrl);
+          res.w = imgObj.naturalWidth;
+          res.h = imgObj.naturalHeight;
+          res.ts = Date.now();
+          results.push(res);
+          done++;
+          setLoading(true, done < count ? `Editing ${done + 1} of ${count}...` : 'Finalizing...');
+        }
+      });
+      await Promise.all(workers);
+
+      if (results.length) {
+        STATE.batchItems = results;
+        STATE.history = [...results, ...STATE.history].slice(0, 24);
+        displayImageItem(results[0]);
+        renderBatchGrid();
+        renderHistory();
+      }
+    } catch (err) {
+      showError(err.message || String(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  /* ==================== FREE VIDEO & GIF ENGINE ==================== */
+  function getVideoDims(ratio) {
+    if (ratio === '9:16') return { w: 540, h: 960 };
+    if (ratio === '16:9') return { w: 960, h: 540 };
+    return { w: 720, h: 720 };
+  }
+
+  function drawMotionFrame(ctx, imgs, progress, w, h, motion) {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, w, h);
+    const n = imgs.length;
+    const seg = progress * n;
+    const idxA = Math.min(n - 1, Math.floor(seg));
+    const idxB = Math.min(n - 1, idxA + 1);
+    const localT = seg - idxA;
+
+    const drawOne = (img, t, alpha) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const imgRatio = img.width / img.height;
+      const canRatio = w / h;
+      let baseW, baseH;
+      if (imgRatio > canRatio) { baseH = h; baseW = h * imgRatio; }
+      else { baseW = w; baseH = w / imgRatio; }
+
+      let scale = 1.08, dx = 0, dy = 0;
+      if (motion === 'zoomIn') scale = 1.0 + 0.18 * t;
+      else if (motion === 'zoomOut') scale = 1.18 - 0.18 * t;
+      else if (motion === 'panRight') { scale = 1.16; dx = -w * 0.06 + w * 0.12 * t; }
+      else if (motion === 'panLeft') { scale = 1.16; dx = w * 0.06 - w * 0.12 * t; }
+      else if (motion === 'breathe') { scale = 1.04 + 0.06 * Math.sin(t * Math.PI * 2); dy = Math.sin(t * Math.PI) * 8; }
+      else if (motion === 'pulse') { scale = 1.02 + 0.1 * Math.abs(Math.sin(t * Math.PI * 3)); }
+
+      const dw = baseW * scale;
+      const dh = baseH * scale;
+      ctx.drawImage(img, (w - dw) / 2 + dx, (h - dh) / 2 + dy, dw, dh);
+      ctx.restore();
+    };
+
+    drawOne(imgs[idxA], localT, 1);
+    if (n > 1 && idxB !== idxA && localT > 0.78) {
+      const fade = (localT - 0.78) / 0.22;
+      drawOne(imgs[idxB], 0, fade);
+    }
+  }
+
+  async function ensureVideoImages() {
+    if (STATE.vidMode === 'images') {
+      if (!STATE.vidPhotos.length) throw new Error('Add at least 1 photo first (or tap 🎬 Animate on a generated image).');
+      return Promise.all(STATE.vidPhotos.map(loadImageObj));
+    }
+    const basePrompt = $('vidStoryPrompt').value.trim();
+    if (!basePrompt) throw new Error('Enter a Storyboard prompt first.');
+    const profile = STATE.profiles.find(p => p.id === STATE.activeProfileId) || null;
+    const refParts = await packFaceReferences(profile, STATE.model);
+    const total = STATE.vidFrames;
+    const imgs = [];
+    for (let i = 0; i < total; i++) {
+      setLoading(true, `Generating Storyboard Frame ${i + 1} of ${total}...`);
+      const p = [
+        profile ? `Keep exact facial identity of ${profile.name} from references.` : '',
+        basePrompt,
+        `Sequential cinematic shot ${i + 1} of ${total}, smooth visual continuity, natural progression.`
+      ].filter(Boolean).join(' ');
+      const res = await callGeminiImage([...refParts, { text: p }], { ratio: STATE.vidRatio, res: '1K' });
+      imgs.push(await loadImageObj(res.dataUrl));
+    }
+    return imgs;
+  }
+
+  async function renderClientVideo() {
+    showError('');
+    if (typeof MediaRecorder === 'undefined') {
+      return showError('Video recording is not supported in this browser. Use Export GIF instead.');
+    }
+    setLoading(true, 'Preparing video frames...');
+    try {
+      const imgs = await ensureVideoImages();
+      const { w, h } = getVideoDims(STATE.vidRatio);
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+
+      const mimeCandidates = [
+        'video/mp4;codecs=avc1',
+        'video/mp4',
+        'video/webm;codecs=vp9',
+        'video/webm;codecs=vp8',
+        'video/webm'
+      ];
+      const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || 'video/webm';
+      const ext = mimeType.includes('mp4') ? 'mp4' : 'webm';
+
+      const stream = c.captureStream(30);
+      const rec = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 3200000 });
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+
+      const doneP = new Promise((resolve) => {
+        rec.onstop = () => resolve(new Blob(chunks, { type: mimeType }));
+      });
+
+      const fps = 30;
+      const totalFrames = Math.round(STATE.vidDur * fps);
+      rec.start();
+
+      for (let f = 0; f <= totalFrames; f++) {
+        const prog = f / totalFrames;
+        drawMotionFrame(ctx, imgs, prog, w, h, STATE.vidMotion);
+        if (f % 10 === 0) setLoading(true, `Rendering video ${Math.round(prog * 100)}%...`);
+        await new Promise(r => setTimeout(r, 1000 / fps));
+      }
+
+      rec.stop();
+      const blob = await doneP;
+      c.width = 0; c.height = 0;
+      displayVideoBlob(blob, ext, `${w}×${h} · ${STATE.vidDur}s`);
+    } catch (err) {
+      showError(err.message || String(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  /* Pure-JS GIF89a Encoder (256-color RGB332 palette, LZW) */
+  function encodeGif89a(framesRgba, width, height, delayCs) {
+    const out = [];
+    const writeStr = (s) => { for (let i = 0; i < s.length; i++) out.push(s.charCodeAt(i)); };
+    const write16 = (v) => { out.push(v & 255, (v >> 8) & 255); };
+
+    writeStr('GIF89a');
+    write16(width); write16(height);
+    out.push(0xF7, 0x00, 0x00);
+
+    for (let i = 0; i < 256; i++) {
+      const r = Math.round(((i >> 5) & 7) * 255 / 7);
+      const g = Math.round(((i >> 2) & 7) * 255 / 7);
+      const b = Math.round((i & 3) * 255 / 3);
+      out.push(r, g, b);
+    }
+
+    out.push(0x21, 0xFF, 0x0B);
+    writeStr('NETSCAPE2.0');
+    out.push(0x03, 0x01, 0x00, 0x00, 0x00);
+
+    for (const rgba of framesRgba) {
+      out.push(0x21, 0xF9, 0x04, 0x00);
+      write16(delayCs);
+      out.push(0x00, 0x00);
+
+      out.push(0x2C);
+      write16(0); write16(0); write16(width); write16(height);
+      out.push(0x00);
+
+      const pxCount = width * height;
+      const idxArr = new Uint8Array(pxCount);
+      for (let p = 0, q = 0; p < pxCount; p++, q += 4) {
+        idxArr[p] = ((rgba[q] & 0xE0) | ((rgba[q + 1] >> 3) & 0x1C) | (rgba[q + 2] >> 6));
+      }
+
+      const minCodeSize = 8;
+      out.push(minCodeSize);
+      const clearCode = 256;
+      const eoiCode = 257;
+      let codeSize = 9;
+      let nextCode = 258;
+      let dict = new Map();
+
+      const subBlocks = [];
+      let bitBuf = 0, bitCount = 0;
+      const emit = (code) => {
+        bitBuf |= (code << bitCount);
+        bitCount += codeSize;
+        while (bitCount >= 8) {
+          subBlocks.push(bitBuf & 255);
+          bitBuf >>= 8;
+          bitCount -= 8;
+        }
+      };
+
+      emit(clearCode);
+      let prefix = idxArr[0];
+      for (let i = 1; i < pxCount; i++) {
+        const k = idxArr[i];
+        const key = (prefix << 8) | k;
+        const found = dict.get(key);
+        if (found !== undefined) {
+          prefix = found;
+        } else {
+          emit(prefix);
+          if (nextCode < 4096) {
+            dict.set(key, nextCode++);
+            if (nextCode === (1 << codeSize) && codeSize < 12) codeSize++;
+          } else {
+            emit(clearCode);
+            dict = new Map();
+            codeSize = 9;
+            nextCode = 258;
+          }
+          prefix = k;
+        }
+      }
+      emit(prefix);
+      emit(eoiCode);
+      if (bitCount > 0) subBlocks.push(bitBuf & 255);
+
+      for (let pos = 0; pos < subBlocks.length; pos += 255) {
+        const len = Math.min(255, subBlocks.length - pos);
+        out.push(len);
+        for (let j = 0; j < len; j++) out.push(subBlocks[pos + j]);
+      }
+      out.push(0x00);
+    }
+
+    out.push(0x3B);
+    return new Blob([new Uint8Array(out)], { type: 'image/gif' });
+  }
+
+  async function renderClientGif() {
+    showError('');
+    setLoading(true, 'Preparing GIF frames...');
+    try {
+      const imgs = await ensureVideoImages();
+      const base = getVideoDims(STATE.vidRatio);
+      const scale = 360 / Math.max(base.w, base.h);
+      const w = Math.round(base.w * scale);
+      const h = Math.round(base.h * scale);
+
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d', { willReadFrequently: true });
+
+      const fps = 10;
+      const total = Math.min(60, Math.round(STATE.vidDur * fps));
+      const frames = [];
+      for (let f = 0; f < total; f++) {
+        drawMotionFrame(ctx, imgs, f / total, w, h, STATE.vidMotion);
+        frames.push(new Uint8ClampedArray(ctx.getImageData(0, 0, w, h).data));
+        if (f % 5 === 0) {
+          setLoading(true, `Capturing GIF ${Math.round((f / total) * 100)}%...`);
+          await new Promise(r => setTimeout(r, 0));
+        }
+      }
+      c.width = 0; c.height = 0;
+      setLoading(true, 'Encoding GIF89a...');
+      await new Promise(r => setTimeout(r, 10));
+      const blob = encodeGif89a(frames, w, h, Math.round(100 / fps));
+      displayGifBlob(blob, `${w}×${h} · ${total} frames`);
+    } catch (err) {
+      showError(err.message || String(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  /* ==================== VIEWER RENDERING ==================== */
+  function clearVideoUrl() {
+    if (STATE.currentVideoUrl) {
+      URL.revokeObjectURL(STATE.currentVideoUrl);
+      STATE.currentVideoUrl = null;
+    }
+  }
+
+  function displayImageItem(item) {
+    clearVideoUrl();
+    STATE.currentItem = item;
+    STATE.currentVideoBlob = null;
+    $('viewerPlaceholder').classList.add('hidden');
+    $('resultVideo').classList.add('hidden');
+    $('vidActionWrap').classList.add('hidden');
+
+    const img = $('resultImg');
+    img.src = item.dataUrl;
+    img.classList.remove('hidden');
+    $('imgActionWrap').classList.remove('hidden');
+
+    const badge = $('modelUsedBadge');
+    badge.textContent = item.model || STATE.model;
+    badge.classList.remove('hidden');
+    $('resMeta').textContent = `${item.w || '?'}×${item.h || '?'} px`;
+    $('saveStatus').textContent = 'Ready to save lossless PNG';
+  }
+
+  function displayVideoBlob(blob, ext, meta) {
+    clearVideoUrl();
+    STATE.currentVideoBlob = blob;
+    STATE.currentVideoExt = ext;
+    STATE.currentVideoUrl = URL.createObjectURL(blob);
+
+    $('viewerPlaceholder').classList.add('hidden');
+    $('resultImg').classList.add('hidden');
+    $('imgActionWrap').classList.add('hidden');
+
+    const v = $('resultVideo');
+    v.src = STATE.currentVideoUrl;
+    v.classList.remove('hidden');
+    v.play().catch(() => {});
+
+    $('vidActionWrap').classList.remove('hidden');
+    $('btnDownloadVid').textContent = `⬇️ Download .${ext.toUpperCase()}`;
+    $('resMeta').textContent = `${meta} · ${(blob.size / 1024 / 1024).toFixed(2)} MB`;
+    $('modelUsedBadge').classList.add('hidden');
+    $('saveStatus').textContent = 'Free local video ready';
+  }
+
+  function displayGifBlob(blob, meta) {
+    clearVideoUrl();
+    STATE.currentVideoBlob = blob;
+    STATE.currentVideoExt = 'gif';
+    STATE.currentVideoUrl = URL.createObjectURL(blob);
+
+    $('viewerPlaceholder').classList.add('hidden');
+    $('resultVideo').classList.add('hidden');
+    $('imgActionWrap').classList.add('hidden');
+
+    const img = $('resultImg');
+    img.src = STATE.currentVideoUrl;
+    img.classList.remove('hidden');
+
+    $('vidActionWrap').classList.remove('hidden');
+    $('btnDownloadVid').textContent = '⬇️ Download .GIF';
+    $('resMeta').textContent = `${meta} · ${(blob.size / 1024 / 1024).toFixed(2)} MB`;
+    $('modelUsedBadge').classList.add('hidden');
+    $('saveStatus').textContent = 'Animated GIF ready';
+  }
+
+  function renderBatchGrid() {
+    const sec = $('batchSection');
+    const grid = $('batchGrid');
+    if (STATE.batchItems.length <= 1) { sec.classList.add('hidden'); return; }
+    sec.classList.remove('hidden');
+    $('batchCountLbl').textContent = `${STATE.batchItems.length} images`;
+    grid.innerHTML = '';
+    STATE.batchItems.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'batch-card' + (STATE.currentItem === item ? ' active' : '');
+      card.innerHTML = `
+        <img src="${item.dataUrl}" draggable="false" data-bview="${idx}">
+        <div class="batch-card-bar">
+          <button type="button" data-bsave="${idx}">⬇️ Save</button>
+          <button type="button" data-bedit="${idx}">✏️</button>
+          <button type="button" data-banim="${idx}">🎬</button>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function renderHistory() {
+    const sec = $('historySection');
+    const strip = $('historyStrip');
+    if (!STATE.history.length) { sec.classList.add('hidden'); return; }
+    sec.classList.remove('hidden');
+    strip.innerHTML = '';
+    STATE.history.forEach((item, idx) => {
+      const d = document.createElement('div');
+      d.className = 'history-item';
+      d.innerHTML = `<img src="${item.dataUrl}" draggable="false" data-hidx="${idx}">`;
+      strip.appendChild(d);
+    });
+  }
+
+  function renderProfiles() {
+    const box = $('profilePills');
+    box.innerHTML = '';
+
+    const noneBtn = document.createElement('button');
+    noneBtn.type = 'button';
+    noneBtn.className = 'pill small' + (!STATE.activeProfileId ? ' active' : '');
+    noneBtn.dataset.pid = '';
+    noneBtn.textContent = 'None';
+    box.appendChild(noneBtn);
+
+    STATE.profiles.forEach((p) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'profile-pill' + (STATE.activeProfileId === p.id ? ' active' : '');
+      wrap.dataset.pid = p.id;
+      const thumb = p.photos[0] ? `<img src="${p.photos[0]}" draggable="false">` : '👤';
+      wrap.innerHTML = `
+        ${thumb}
+        <span>${escapeHtml(p.name)} (${p.photos.length})</span>
+        <button type="button" class="profile-edit-btn" data-edit-pid="${p.id}" title="Edit">✎</button>
+      `;
+      box.appendChild(wrap);
+    });
+
+    const active = STATE.profiles.find(p => p.id === STATE.activeProfileId);
+    $('activeFaceTag').textContent = active ? `Face locked: ${active.name} (${active.photos.length} refs)` : 'No face locked';
+  }
+
+  function renderDraftFaceThumbs() {
+    $('faceCountLabel').textContent = `${STATE.draftFacePhotos.length} / 20 photos`;
+    const grid = $('faceThumbs');
+    grid.innerHTML = '';
+    STATE.draftFacePhotos.forEach((src, i) => {
+      const el = document.createElement('div');
+      el.className = 'thumb-item';
+      el.innerHTML = `<img src="${src}" draggable="false"><button type="button" class="thumb-del" data-fdel="${i}">×</button>`;
+      grid.appendChild(el);
+    });
+  }
+
+  function renderVidThumbs() {
+    const grid = $('vidThumbs');
+    grid.innerHTML = '';
+    STATE.vidPhotos.forEach((src, i) => {
+      const el = document.createElement('div');
+      el.className = 'thumb-item';
+      el.innerHTML = `<img src="${src}" draggable="false"><button type="button" class="thumb-del" data-vdel="${i}">×</button>`;
+      grid.appendChild(el);
+    });
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+  }
+
+  /* ==================== MODALS & KEY UI ==================== */
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+  function openLightbox(src) {
+    $('lightboxImg').src = src;
+    openModal('lightboxModal');
+  }
+
+  function syncApiKeyUI() {
+    const btn = $('btnOpenKey');
+    const banner = $('keyBanner');
+    if (STATE.apiKey) {
+      btn.textContent = '🔑 Key Saved';
+      btn.classList.remove('missing');
+      btn.classList.add('ok');
+      banner.classList.add('hidden');
+    } else {
+      btn.textContent = '🔑 API Key';
+      btn.classList.add('missing');
+      btn.classList.remove('ok');
+      banner.classList.remove('hidden');
+    }
+  }
+
+  function openFaceEditor(pid) {
+    if (pid) {
+      const p = STATE.profiles.find(x => x.id === pid);
+      if (!p) return;
+      STATE.editingProfileId = pid;
+      STATE.draftFacePhotos = [...p.photos];
+      $('faceModalTitle').textContent = 'Edit Face Profile';
+      $('faceNameInput').value = p.name;
+      $('btnDeleteFace').classList.remove('hidden');
+    } else {
+      STATE.editingProfileId = null;
+      STATE.draftFacePhotos = [];
+      $('faceModalTitle').textContent = 'New Face Profile';
+      $('faceNameInput').value = '';
+      $('btnDeleteFace').classList.add('hidden');
+    }
+    renderDraftFaceThumbs();
+    openModal('faceModal');
+  }
+
+  /* ==================== SYNCHRONOUS EVENT BINDINGS ==================== */
+  function bindSingleSelect(containerId, dataAttr, onChange) {
+    $(containerId).addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn || !(dataAttr in btn.dataset)) return;
+      $(containerId).querySelectorAll('button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      onChange(btn.dataset[dataAttr]);
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    try { STATE.apiKey = localStorage.getItem('faceforge_api_key') || ''; } catch {}
+    syncApiKeyUI();
+    renderProfiles();
+
+    document.addEventListener('dragstart', (e) => {
+      if (e.target && e.target.tagName === 'IMG') e.preventDefault();
+    });
+
+    bindSingleSelect('modelRow', 'model', (v) => {
+      STATE.model = v;
+      $('modelHint').textContent = MODEL_HINTS[v] || '';
+    });
+    bindSingleSelect('styleChips', 'style', (v) => { STATE.style = v; });
+    bindSingleSelect('ratioRow', 'ratio', (v) => { STATE.ratio = v; });
+    bindSingleSelect('resRow', 'res', (v) => { STATE.res = v; });
+    bindSingleSelect('batchRow', 'batch', (v) => { STATE.batch = Number(v) || 1; });
+    bindSingleSelect('editBatchRow', 'ebatch', (v) => { STATE.editBatch = Number(v) || 1; });
+    bindSingleSelect('vidModeRow', 'vmode', (v) => {
+      STATE.vidMode = v;
+      $('vidImagesBox').classList.toggle('hidden', v !== 'images');
+      $('vidStoryBox').classList.toggle('hidden', v !== 'storyboard');
+    });
+    bindSingleSelect('vidFramesRow', 'vframes', (v) => { STATE.vidFrames = Number(v) || 2; });
+    bindSingleSelect('motionRow', 'motion', (v) => { STATE.vidMotion = v; });
+    bindSingleSelect('vidDurRow', 'vdur', (v) => { STATE.vidDur = Number(v) || 5; });
+    bindSingleSelect('vidRatioRow', 'vratio', (v) => { STATE.vidRatio = v; });
+
+    bindSingleSelect('tabsRow', 'tab', (v) => {
+      STATE.tab = v;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      $('pane-' + v).classList.add('active');
+    });
+
+    $('profilePills').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-pid]');
+      if (editBtn) {
+        e.stopPropagation();
+        openFaceEditor(editBtn.dataset.editPid);
+        return;
+      }
+      const pill = e.target.closest('[data-pid]');
+      if (!pill) return;
+      STATE.activeProfileId = pill.dataset.pid || null;
+      renderProfiles();
+    });
+
+    $('btnOpenKey').addEventListener('click', () => {
+      $('apiKeyInput').value = STATE.apiKey;
+      openModal('apiKeyModal');
+    });
+    $('btnBannerKey').addEventListener('click', () => {
+      $('apiKeyInput').value = STATE.apiKey;
+      openModal('apiKeyModal');
+    });
+    $('btnNewProfile').addEventListener('click', () => openFaceEditor(null));
+
+    document.addEventListener('click', (e) => {
+      const closeBtn = e.target.closest('[data-close]');
+      if (closeBtn) closeModal(closeBtn.dataset.close);
+      if (e.target.classList.contains('modal-backdrop')) e.target.classList.remove('open');
+    });
+
+    $('btnSaveKey').addEventListener('click', () => {
+      const k = $('apiKeyInput').value.trim();
+      STATE.apiKey = k;
+      try { localStorage.setItem('faceforge_api_key', k); } catch {}
+      syncApiKeyUI();
+      closeModal('apiKeyModal');
+      showToast(k ? '🔑 API Key saved locally' : 'Key cleared');
+    });
+    $('btnRemoveKey').addEventListener('click', () => {
+      STATE.apiKey = '';
+      $('apiKeyInput').value = '';
+      try { localStorage.removeItem('faceforge_api_key'); } catch {}
+      syncApiKeyUI();
+      closeModal('apiKeyModal');
+      showToast('API Key removed');
+    });
+
+    $('faceFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      if (!files.length) return;
+      const space = 20 - STATE.draftFacePhotos.length;
+      if (space <= 0) return showToast('Maximum 20 photos reached');
+      const slice = files.slice(0, space);
+      showToast(`Compressing ${slice.length} photo(s)...`);
+      for (const f of slice) {
+        try {
+          const url = await fileToCompressedDataUrl(f, 640, 0.85);
+          STATE.draftFacePhotos.push(url);
+        } catch {}
+      }
+      renderDraftFaceThumbs();
+    });
+
+    $('faceThumbs').addEventListener('click', (e) => {
+      const del = e.target.closest('[data-fdel]');
+      if (!del) return;
+      STATE.draftFacePhotos.splice(Number(del.dataset.fdel), 1);
+      renderDraftFaceThumbs();
+    });
+
+    $('btnSaveFace').addEventListener('click', async () => {
+      const name = $('faceNameInput').value.trim();
+      if (!name) return showToast('Enter a profile name');
+      if (!STATE.draftFacePhotos.length) return showToast('Add at least 1 reference photo');
+      const profile = {
+        id: STATE.editingProfileId || ('face_' + Date.now()),
+        name,
+        photos: [...STATE.draftFacePhotos]
+      };
+      const idx = STATE.profiles.findIndex(p => p.id === profile.id);
+      if (idx >= 0) STATE.profiles[idx] = profile;
+      else STATE.profiles.push(profile);
+      STATE.activeProfileId = profile.id;
+      await saveProfileToDB(profile);
+      renderProfiles();
+      closeModal('faceModal');
+      showToast(`Saved "${name}" (${profile.photos.length} photos)`);
+    });
+
+    $('btnDeleteFace').addEventListener('click', async () => {
+      if (!STATE.editingProfileId) return;
+      const id = STATE.editingProfileId;
+      STATE.profiles = STATE.profiles.filter(p => p.id !== id);
+      if (STATE.activeProfileId === id) STATE.activeProfileId = null;
+      await deleteProfileFromDB(id);
+      renderProfiles();
+      closeModal('faceModal');
+      showToast('Profile deleted');
+    });
+
+    $('editFileInput').addEventListener('change', async (e) => {
+      const f = e.target.files?.[0];
+      e.target.value = '';
+      if (!f) return;
+      try {
+        const url = await fileToCompressedDataUrl(f, 1280, 0.92);
+        STATE.editSource = { dataUrl: url, mimeType: 'image/jpeg' };
+        $('editPreviewImg').src = url;
+        $('editPreviewWrap').classList.remove('hidden');
+        $('btnClearEditImg').classList.remove('hidden');
+      } catch { showToast('Could not read image'); }
+    });
+    $('btnClearEditImg').addEventListener('click', () => {
+      STATE.editSource = null;
+      $('editPreviewWrap').classList.add('hidden');
+      $('btnClearEditImg').classList.add('hidden');
+    });
+
+    $('vidFileInput').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files || []);
+      e.target.value = '';
+      for (const f of files.slice(0, 6 - STATE.vidPhotos.length)) {
+        try {
+          const url = await fileToCompressedDataUrl(f, 1080, 0.9);
+          STATE.vidPhotos.push(url);
+        } catch {}
+      }
+      renderVidThumbs();
+    });
+    $('vidThumbs').addEventListener('click', (e) => {
+      const del = e.target.closest('[data-vdel]');
+      if (!del) return;
+      STATE.vidPhotos.splice(Number(del.dataset.vdel), 1);
+      renderVidThumbs();
+    });
+
+    $('btnGenerate').addEventListener('click', runGeneration);
+    $('btnRunEdit').addEventListener('click', runEdit);
+    $('btnRenderVideo').addEventListener('click', renderClientVideo);
+    $('btnRenderGif').addEventListener('click', renderClientGif);
+
+    $('btnDownloadImg').addEventListener('click', () => {
+      if (!STATE.currentItem) return;
+      const blob = dataUrlToBlob(STATE.currentItem.dataUrl);
+      const ext = blob.type.includes('jpeg') ? 'jpg' : 'png';
+      triggerBlobDownload(blob, `FaceForge_${Date.now()}.${ext}`);
+    });
+    $('btnShareImg').addEventListener('click', () => {
+      if (!STATE.currentItem) return;
+      const blob = dataUrlToBlob(STATE.currentItem.dataUrl);
+      shareBlobFile(blob, `FaceForge_${Date.now()}.png`, STATE.currentItem.dataUrl);
+    });
+    $('btnLbDownload').addEventListener('click', () => {
+      if (!STATE.currentItem) return;
+      const blob = dataUrlToBlob(STATE.currentItem.dataUrl);
+      triggerBlobDownload(blob, `FaceForge_${Date.now()}.png`);
+    });
+
+    async function quickUpscaleSave(px, label) {
+      if (!STATE.currentItem || STATE.busy) return;
+      setLoading(true, `Upscaling to ${label}...`);
+      try {
+        const upUrl = await upscaleDataUrl(STATE.currentItem.dataUrl, px);
+        const blob = dataUrlToBlob(upUrl);
+        triggerBlobDownload(blob, `FaceForge_${label}_${Date.now()}.png`);
+      } catch (err) {
+        showError('Upscale failed: ' + (err.message || err));
+      } finally {
+        setLoading(false);
+      }
+    }
+    $('btnUp2K').addEventListener('click', () => quickUpscaleSave(2048, '2K'));
+    $('btnUp4K').addEventListener('click', () => quickUpscaleSave(4096, '4K'));
+    $('btnUp8K').addEventListener('click', () => quickUpscaleSave(7680, '8K'));
+
+    $('btnSendEdit').addEventListener('click', () => {
+      if (!STATE.currentItem) return;
+      STATE.editSource = { dataUrl: STATE.currentItem.dataUrl, mimeType: STATE.currentItem.mimeType };
+      $('editPreviewImg').src = STATE.currentItem.dataUrl;
+      $('editPreviewWrap').classList.remove('hidden');
+      $('btnClearEditImg').classList.remove('hidden');
+      document.querySelector('[data-tab="edit"]').click();
+      showToast('Loaded into Edit tab');
+    });
+
+    $('btnSendAnimate').addEventListener('click', () => {
+      if (!STATE.currentItem) return;
+      if (STATE.vidPhotos.length < 6) STATE.vidPhotos.push(STATE.currentItem.dataUrl);
+      renderVidThumbs();
+      document.querySelector('[data-tab="video"]').click();
+      showToast('Added to Video/GIF Animator');
+    });
+
+    $('btnFullscreen').addEventListener('click', () => {
+      if (STATE.currentItem) openLightbox(STATE.currentItem.dataUrl);
+    });
+
+    $('btnDownloadVid').addEventListener('click', () => {
+      if (!STATE.currentVideoBlob) return;
+      triggerBlobDownload(STATE.currentVideoBlob, `FaceForge_${Date.now()}.${STATE.currentVideoExt}`);
+    });
+    $('btnShareVid').addEventListener('click', () => {
+      if (!STATE.currentVideoBlob) return;
+      shareBlobFile(STATE.currentVideoBlob, `FaceForge_${Date.now()}.${STATE.currentVideoExt}`, null);
+    });
+
+    $('batchGrid').addEventListener('click', (e) => {
+      const view = e.target.closest('[data-bview]');
+      if (view) {
+        displayImageItem(STATE.batchItems[Number(view.dataset.bview)]);
+        renderBatchGrid();
+        return;
+      }
+      const save = e.target.closest('[data-bsave]');
+      if (save) {
+        const it = STATE.batchItems[Number(save.dataset.bsave)];
+        triggerBlobDownload(dataUrlToBlob(it.dataUrl), `FaceForge_Batch_${Date.now()}.png`);
+        return;
+      }
+      const ed = e.target.closest('[data-bedit]');
+      if (ed) {
+        const it = STATE.batchItems[Number(ed.dataset.bedit)];
+        STATE.editSource = { dataUrl: it.dataUrl, mimeType: it.mimeType };
+        $('editPreviewImg').src = it.dataUrl;
+        $('editPreviewWrap').classList.remove('hidden');
+        $('btnClearEditImg').classList.remove('hidden');
+        document.querySelector('[data-tab="edit"]').click();
+        return;
+      }
+      const an = e.target.closest('[data-banim]');
+      if (an) {
+        const it = STATE.batchItems[Number(an.dataset.banim)];
+        if (STATE.vidPhotos.length < 6) STATE.vidPhotos.push(it.dataUrl);
+        renderVidThumbs();
+        document.querySelector('[data-tab="video"]').click();
+      }
+    });
+
+    $('historyStrip').addEventListener('click', (e) => {
+      const img = e.target.closest('[data-hidx]');
+      if (!img) return;
+      displayImageItem(STATE.history[Number(img.dataset.hidx)]);
+    });
+    $('btnClearHistory').addEventListener('click', () => {
+      STATE.history = [];
+      renderHistory();
+    });
+
+    loadProfilesFromDB();
+  });
+})();
+</script>
+</body>
+</html>
